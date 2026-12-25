@@ -33,7 +33,7 @@ export function Modal({ title, onClose, children, wide }: Props) {
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface px-5 py-4">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg bg-surface-2 p-1.5 hover:bg-neutral-700">
+          <button onClick={onClose} aria-label="Close" className="rounded-lg bg-surface-2 p-1.5 hover:bg-line">
             <X className="h-5 w-5" />
           </button>
         </div>

@@ -1,44 +1,32 @@
 'use client';
 
-import { Clock, Flame, MapPin, PhoneCall, Truck } from 'lucide-react';
+import { Clock, Phone, PhoneCall, Truck } from 'lucide-react';
 import { useShopData } from '@/lib/data';
-import { formatPrice, isDealCategory } from '@/lib/format';
-import { Button, ButtonLink } from '@/components/ui/button';
+import { formatPrice, getImageSrc, isDealCategory } from '@/lib/format';
+import { SITE, telHref } from '@/lib/site';
+import { Button, ButtonLink, buttonStyles } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { FoodImage } from '@/components/shop/food-image';
 
 export function Hero() {
-  const { menu, branches, settings } = useShopData();
-  const showcase = menu.filter((m) => isDealCategory(m.category)).slice(0, 3);
-  const areas = branches.map((b) => b.name).join(' • ');
+  const { menu, settings } = useShopData();
+  const showcase = menu.filter((m) => isDealCategory(m.category) && getImageSrc(m)).slice(0, 2);
 
   return (
-    <section className="relative overflow-hidden border-b border-line">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-flame/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-brand/10 blur-3xl" />
-
-      <Container className="relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:py-20">
+    <>
+    <section className="overflow-hidden bg-brand text-white">
+      <Container className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-12">
         <div>
-          {areas && (
-            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand">
-              <Flame className="h-3.5 w-3.5" /> {areas}
-            </span>
-          )}
-          <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-            Hot, cheesy &amp; <span className="text-brand">delivered fast</span> across Lahore.
+          <p className="mb-4 inline-block animate-rise rounded-full bg-accent px-4 py-1 text-sm font-bold text-ink">{settings.tagline}</p>
+          <h1 className="animate-rise font-display text-4xl font-black uppercase leading-none sm:text-5xl">
+            Pizza, zinger <span className="text-accent">&amp; deals</span> at your door.
           </h1>
-          <p className="mt-4 max-w-lg text-base text-neutral-300 sm:text-lg">
-            Fresh pizzas, burgers, sandwiches and loaded fries made to order. Order online in 30 seconds
-            or talk to our 24/7 AI Order Assistant.
+          <p className="mt-5 max-w-md animate-rise [animation-delay:150ms] text-lg text-white/85">
+            Fresh from our Iqbal Town kitchen. Order online and pay cash on delivery, or talk to our 24/7 AI Order Assistant.
           </p>
-
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href="/menu" size="lg">
-              Order Now
-            </ButtonLink>
-            <ButtonLink href="/menu?category=Deals" variant="flame" size="lg">
-              View Deals
-            </ButtonLink>
+          <div className="mt-7 flex animate-rise flex-wrap gap-3 [animation-delay:250ms]">
+            <ButtonLink href="/menu" variant="secondary" size="lg">Order now</ButtonLink>
+            <ButtonLink href="/deals" variant="flame" size="lg">See deals</ButtonLink>
             <Button
               variant="secondary"
               size="lg"
@@ -49,46 +37,37 @@ export function Hero() {
             >
               <PhoneCall className="h-4 w-4" /> Order via AI Call
             </Button>
+            <a href={telHref(SITE.phone)} className={buttonStyles({ variant: 'ghost', size: 'lg', className: 'text-white hover:bg-white/10 hover:text-white' })}>
+              <Phone className="h-4 w-4" /> Call us
+            </a>
           </div>
-
-          <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4 text-sm">
-            <div>
-              <dt className="flex items-center gap-1.5 text-muted"><Clock className="h-4 w-4 text-brand" /> Delivery</dt>
-              <dd className="mt-0.5 font-bold">{settings.delivery_time}</dd>
-            </div>
-            <div>
-              <dt className="flex items-center gap-1.5 text-muted"><Truck className="h-4 w-4 text-brand" /> Free over</dt>
-              <dd className="mt-0.5 font-bold">{formatPrice(settings.min_order)}</dd>
-            </div>
-            <div>
-              <dt className="flex items-center gap-1.5 text-muted"><MapPin className="h-4 w-4 text-brand" /> Branches</dt>
-              <dd className="mt-0.5 font-bold">{branches.length || '—'}</dd>
-            </div>
-          </dl>
+          <div className="mt-8 flex flex-wrap gap-6 text-sm font-bold">
+            <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {settings.delivery_time}</span>
+            <span className="flex items-center gap-2"><Truck className="h-4 w-4 text-accent" /> Free over {formatPrice(settings.min_order)}</span>
+          </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          {showcase.length > 0 ? (
-            <div className="grid grid-cols-3 items-center gap-3 sm:gap-4">
-              {showcase.map((item, i) => (
-                <div
-                  key={item.id}
-                  className={`overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/50 ${
-                    i === 1 ? 'scale-110 border-brand/50' : i === 0 ? '-rotate-3' : 'rotate-3'
-                  }`}
-                >
-                  <FoodImage item={item} className="aspect-square w-full" />
-                  <p className="truncate px-2 py-1.5 text-center text-xs font-semibold">{item.name}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex aspect-square max-h-96 items-center justify-center rounded-3xl border border-line bg-surface text-[8rem]">
-              🍕
-            </div>
-          )}
-        </div>
+        {showcase.length > 0 && (
+          <div className="relative mx-auto flex w-full max-w-lg items-center justify-center">
+            {showcase.map((item, i) => (
+              <div
+                key={item.id}
+                className={`w-3/5 animate-float rounded-3xl ${i ? '[animation-delay:-2.5s]' : ''} bg-white p-3 shadow-2xl shadow-black/30 ${i === 0 ? 'z-10 -rotate-6' : '-ml-10 translate-y-8 rotate-6'}`}
+              >
+                <FoodImage item={item} className="aspect-square w-full rounded-2xl" />
+              </div>
+            ))}
+          </div>
+        )}
       </Container>
     </section>
+    <div aria-hidden className="overflow-hidden bg-accent py-2 font-display text-xl font-black uppercase text-ink">
+      <div className="flex w-max animate-marquee whitespace-nowrap">
+        {[0, 1].map((n) => (
+          <span key={n}>{'Pizza ★ Zinger ★ Burgers ★ Deals ★ Free home delivery ★ '.repeat(3)}</span>
+        ))}
+      </div>
+    </div>
+    </>
   );
 }

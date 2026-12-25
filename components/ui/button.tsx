@@ -6,9 +6,9 @@ type Variant = 'primary' | 'flame' | 'secondary' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand text-black hover:bg-yellow-300',
-  flame: 'bg-flame text-white hover:bg-red-500',
-  secondary: 'bg-surface-2 text-foreground border border-line hover:bg-neutral-800',
+  primary: 'bg-brand text-white hover:bg-brand-dark',
+  flame: 'bg-ink text-white hover:bg-black',
+  secondary: 'bg-surface text-foreground border border-line hover:bg-surface-2',
   ghost: 'text-muted hover:text-foreground hover:bg-surface-2',
 };
 
@@ -24,7 +24,7 @@ export function buttonStyles({
   className,
 }: { variant?: Variant; size?: Size; className?: string } = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition',
+    'inline-flex items-center justify-center gap-2 rounded-full font-bold transition',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],

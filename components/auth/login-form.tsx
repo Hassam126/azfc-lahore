@@ -44,7 +44,7 @@ export function LoginForm() {
           onChange={(e) => setPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
       </Field>
       {error && (
-        <p role="alert" className="rounded-xl border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">{error}</p>
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
       )}
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading ? 'Signing in…' : 'Login'}

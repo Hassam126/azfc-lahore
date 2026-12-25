@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export const inputClass =
-  'w-full rounded-xl border border-line bg-background px-3.5 py-2.5 text-sm placeholder:text-neutral-500 focus:border-brand focus:outline-none disabled:opacity-60';
+  'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm placeholder:text-muted/70 focus:border-brand focus:outline-none disabled:opacity-60';
 
 export function Field({
   label,

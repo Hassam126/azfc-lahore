@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import type { MenuItem } from '@/lib/types';
-import { defaultSize, formatPrice } from '@/lib/format';
+import { defaultSize, formatPrice, getImageSrc } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
 import { FoodImage } from '@/components/shop/food-image';
@@ -31,36 +31,34 @@ export function ProductCard({ item, variant = 'product' }: Props) {
   return (
     <article
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border bg-surface transition',
-        isDeal ? 'border-flame/40 hover:border-flame' : 'border-line hover:border-brand/50',
+        'group flex flex-col overflow-hidden rounded-3xl border bg-surface transition hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10',
+        'border-line',
       )}
     >
-      <div className="relative h-44 w-full overflow-hidden sm:h-48">
+      <div className="relative aspect-[4/3] w-full overflow-hidden">
         <FoodImage item={item} className="h-full w-full transition duration-300 group-hover:scale-105" />
-        {isDeal && (
-          <span className="absolute left-3 top-3 rounded-lg bg-flame px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">
+        {isDeal && !getImageSrc(item)?.startsWith('/menu/') && (
+          <span className="absolute left-3 top-3 rounded-lg bg-brand px-2.5 py-1 text-xs font-bold uppercase text-white">
             Deal
           </span>
         )}
         {item.is_popular && !isDeal && (
-          <span className="absolute left-3 top-3 rounded-lg bg-brand px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-black">
+          <span className="absolute left-3 top-3 rounded-lg bg-accent px-2.5 py-1 text-xs font-bold uppercase text-ink">
             Popular
-          </span>
-        )}
-        {price !== undefined && (
-          <span className="absolute right-3 top-3 rounded-lg border border-brand/30 bg-black/80 px-3 py-1 text-sm font-extrabold text-brand backdrop-blur">
-            {formatPrice(price)}
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <h3 className="text-lg font-bold leading-snug">{item.name}</h3>
+      <div className="flex flex-1 flex-col p-3">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-display text-lg font-extrabold uppercase leading-none">{item.name}</h3>
+          {price !== undefined && <span className="shrink-0 font-extrabold text-brand">{formatPrice(price)}</span>}
+        </div>
         {item.description && (
-          <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted">{item.description}</p>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">{item.description}</p>
         )}
 
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3">
           {sizes.length > 1 && (
             <div className="mb-3 grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Choose size">
               {sizes.map((s) => (
@@ -71,10 +69,10 @@ export function ProductCard({ item, variant = 'product' }: Props) {
                   aria-checked={currentSize === s}
                   onClick={() => setSize(s)}
                   className={cn(
-                    'rounded-lg border px-2 py-1.5 text-xs font-medium transition',
+                    'rounded-lg border px-1 py-1 text-[11px] font-medium transition',
                     currentSize === s
-                      ? 'border-brand bg-brand font-bold text-black'
-                      : 'border-line bg-background text-neutral-300 hover:border-neutral-500',
+                      ? 'border-brand bg-brand font-bold text-white'
+                      : 'border-line bg-surface hover:border-brand',
                   )}
                 >
                   {s} • {item.prices[s]}
@@ -84,7 +82,8 @@ export function ProductCard({ item, variant = 'product' }: Props) {
           )}
 
           <Button
-            variant="flame"
+            variant="primary"
+            size="sm"
             className="w-full"
             onClick={handleAdd}
             disabled={!currentSize}

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ClipboardList, Package, Wallet, BellRing } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { formatPrice } from '@/lib/format';
+import { isCancelled, statusStyle } from '@/lib/orders';
 
 type OrderRow = {
   id: number;
@@ -24,7 +25,6 @@ type Stats = {
   recent: OrderRow[];
 };
 
-const CANCELLED = new Set(['CANCELLED', 'CANCELED', 'REJECTED']);
 
 async function loadStats(): Promise<Stats> {
   const startOfToday = new Date();
@@ -51,7 +51,7 @@ async function loadStats(): Promise<Stats> {
   return {
     todayOrders: today.length,
     todayRevenue: today
-      .filter((o) => !CANCELLED.has((o.status ?? '').toUpperCase()))
+      .filter((o) => !isCancelled(o.status))
       .reduce((sum, o) => sum + o.total_amount, 0),
     newOrders: byStatus.NEW ?? 0,
     products: productsRes.count ?? 0,
@@ -59,22 +59,6 @@ async function loadStats(): Promise<Stats> {
     recent: orders.slice(0, 8),
   };
 }
-
-const statusStyle = (status: string | null) => {
-  switch ((status ?? '').toUpperCase()) {
-    case 'NEW':
-      return 'bg-brand/15 text-brand';
-    case 'DELIVERED':
-    case 'COMPLETED':
-      return 'bg-emerald-500/15 text-emerald-400';
-    case 'CANCELLED':
-    case 'CANCELED':
-    case 'REJECTED':
-      return 'bg-red-500/15 text-red-400';
-    default:
-      return 'bg-sky-500/15 text-sky-400';
-  }
-};
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -99,12 +83,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Dashboard</h1>
-      <p className="mt-1 text-sm text-muted">Restaurant ka overview.</p>
+      <h1 className="font-display text-4xl font-black uppercase">Dashboard</h1>
+      <p className="mt-1 text-sm text-muted">Overview of your restaurant.</p>
 
       {error ? (
-        <p className="mt-6 rounded-xl border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">
-          Data load nahi ho saka: {error}
+        <p className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          Could not load data: {error}
         </p>
       ) : (
         <>
@@ -149,7 +133,7 @@ export default function AdminDashboardPage() {
                   {!stats ? (
                     <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">Loading…</td></tr>
                   ) : stats.recent.length === 0 ? (
-                    <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">Abhi koi order nahi.</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">No orders yet.</td></tr>
                   ) : (
                     stats.recent.map((o) => (
                       <tr key={o.id} className="border-b border-line/60 last:border-0">

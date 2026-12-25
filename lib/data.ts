@@ -14,7 +14,7 @@ type ShopData = {
 export const DEFAULT_SETTINGS: ShopSettings = {
   restaurant_name: 'AZFC Pizza & Fast Food',
   tagline: 'Lahore’s Favorite Crust & Burgers',
-  contact_phone: '',
+  contact_phone: '+92 321 4640088',
   min_order: 500,
   delivery_time: '35-45 mins',
   is_accepting_orders: true,
@@ -30,7 +30,7 @@ function parseSettings(rows: { key: string; value: unknown }[] | null): ShopSett
     contact_phone: str(map.contact_phone, DEFAULT_SETTINGS.contact_phone),
     min_order: Number.isFinite(min) && min >= 0 && map.min_order !== undefined ? min : DEFAULT_SETTINGS.min_order,
     delivery_time: str(map.delivery_time, DEFAULT_SETTINGS.delivery_time),
-    is_accepting_orders: map.is_accepting_orders === undefined ? true : map.is_accepting_orders !== false,
+    is_accepting_orders: map.is_accepting_orders === undefined ? true : String(map.is_accepting_orders) !== 'false',
   };
 }
 

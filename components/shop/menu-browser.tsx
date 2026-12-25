@@ -37,10 +37,10 @@ export function MenuBrowser() {
 
   return (
     <Container className="py-8">
-      <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="mb-4 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-brand">Our menu</p>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">What are you craving?</h1>
+          <p className="mb-1 text-sm font-bold text-brand">Our menu</p>
+          <h1 className="border-l-4 border-brand pl-3 font-display text-3xl font-black uppercase leading-none">What are you craving?</h1>
         </div>
         <div className="relative w-full md:w-80">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted" />
@@ -50,12 +50,12 @@ export function MenuBrowser() {
             onChange={(e) => setParams({ q: e.target.value, category: requested ?? undefined })}
             placeholder="Search Fajita, Deal 5, Zinger..."
             aria-label="Search menu"
-            className="w-full rounded-xl border border-line bg-surface py-2.5 pl-9 pr-4 text-sm focus:border-brand focus:outline-none"
+            className="w-full rounded-full border border-line bg-surface py-2.5 pl-9 pr-4 text-sm focus:border-brand focus:outline-none"
           />
         </div>
       </div>
 
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-4" role="tablist" aria-label="Categories">
+      <div className="no-scrollbar sticky top-[68px] z-30 -mx-4 mb-4 flex gap-2 overflow-x-auto bg-background px-4 py-3" role="tablist" aria-label="Categories">
         {categories.map((cat) => {
           const active = !q && activeCategory === cat.name;
           return (
@@ -67,8 +67,8 @@ export function MenuBrowser() {
               className={cn(
                 'whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition',
                 active
-                  ? 'border-brand bg-brand text-black'
-                  : 'border-line bg-surface text-neutral-300 hover:bg-surface-2',
+                  ? 'border-brand bg-brand text-white'
+                  : 'border-line bg-surface hover:bg-surface-2',
               )}
             >
               {cat.name}
@@ -78,11 +78,11 @@ export function MenuBrowser() {
       </div>
 
       {error ? (
-        <p className="rounded-xl border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">
+        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           Menu load nahi ho saka. Page refresh karein, ya `.env.local` keys check karein.
         </p>
       ) : loading ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => <ProductCardSkeleton key={i} />)}
         </div>
       ) : items.length === 0 ? (
@@ -90,7 +90,7 @@ export function MenuBrowser() {
           No items found{q ? ` for “${query}”` : ''}.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) =>
             isDealCategory(item.category) ? (
               <DealCard key={item.id} item={item} />

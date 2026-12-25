@@ -3,14 +3,20 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
-import { ExternalLink, LayoutDashboard, LogOut, ShieldAlert, UtensilsCrossed } from 'lucide-react';
+import { ClipboardList, ExternalLink, Flame, LayoutDashboard, LogOut, Settings, ShieldAlert, Tags, Users, UtensilsCrossed } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Button, ButtonLink } from '@/components/ui/button';
+import { Logo } from '@/components/ui/logo';
 import { useAuth } from '@/components/auth/auth-provider';
 
 const nav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/orders', label: 'Orders', icon: ClipboardList },
   { href: '/admin/products', label: 'Products', icon: UtensilsCrossed },
+  { href: '/admin/deals', label: 'Deals', icon: Flame },
+  { href: '/admin/categories', label: 'Categories', icon: Tags },
+  { href: '/admin/customers', label: 'Customers', icon: Users },
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -29,10 +35,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (!isAdmin) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
-        <div className="max-w-sm space-y-4 rounded-2xl border border-line bg-surface p-8 text-center">
-          <ShieldAlert className="mx-auto h-10 w-10 text-flame" />
+        <div className="max-w-sm space-y-4 rounded-3xl border border-line bg-surface p-8 text-center">
+          <ShieldAlert className="mx-auto h-10 w-10 text-brand" />
           <h1 className="text-xl font-bold">Access denied</h1>
-          <p className="text-sm text-muted">Aap ke account ke paas admin ki ijazat nahi hai.</p>
+          <p className="text-sm text-muted">Your account does not have admin permission.</p>
           <div className="flex justify-center gap-2">
             <ButtonLink href="/" variant="secondary">Go to website</ButtonLink>
             <Button variant="ghost" onClick={signOut}>Logout</Button>
@@ -44,44 +50,36 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-stretch lg:gap-6 lg:py-5">
+      <aside className="bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+        <div className="flex items-center justify-between px-4 py-4">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="rounded-lg bg-brand px-2.5 py-1 text-lg font-black tracking-tighter text-black">AZFC</span>
-            <span className="text-sm font-bold">Admin</span>
+            <Logo /> <span className="text-sm font-bold">Admin</span>
           </Link>
+          <button onClick={signOut} aria-label="Logout" className="rounded-lg p-2 lg:hidden"><LogOut className="h-5 w-5" /></button>
+        </div>
 
-          <nav aria-label="Admin" className="flex gap-1 lg:flex-col">
-            {nav.map(({ href, label, icon: Icon }) => {
-              const active = href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className={cn(
-                    'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition',
-                    active ? 'bg-brand text-black' : 'text-neutral-300 hover:bg-surface-2',
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span className="hidden sm:inline lg:inline">{label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+        <nav aria-label="Admin" className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col">
+          {nav.map(({ href, label, icon: Icon }) => {
+            const active = href === '/admin' ? pathname === href : pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  'flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-bold transition',
+                  active ? 'bg-brand text-white' : 'text-white/70 hover:bg-white/10',
+                )}
+              >
+                <Icon className="h-4 w-4" /> {label}
+              </Link>
+            );
+          })}
+        </nav>
 
-          <div className="hidden space-y-2 border-t border-line pt-4 lg:block">
-            <p className="truncate text-xs text-muted">{profile?.full_name || user.email}</p>
-            <Link href="/" className="flex items-center gap-2 text-sm text-neutral-300 hover:text-brand">
-              <ExternalLink className="h-4 w-4" /> View website
-            </Link>
-            <button onClick={signOut} className="flex items-center gap-2 text-sm text-neutral-300 hover:text-brand">
-              <LogOut className="h-4 w-4" /> Logout
-            </button>
-          </div>
-          <button onClick={signOut} aria-label="Logout" className="rounded-lg p-2 text-muted hover:bg-surface-2 lg:hidden">
-            <LogOut className="h-4 w-4" />
-          </button>
+        <div className="mt-auto hidden space-y-2 border-t border-white/10 p-4 text-sm lg:block">
+          <p className="truncate text-xs text-white/50">{profile?.full_name || user.email}</p>
+          <Link href="/" className="flex items-center gap-2 hover:text-accent"><ExternalLink className="h-4 w-4" /> View website</Link>
+          <button onClick={signOut} className="flex items-center gap-2 hover:text-accent"><LogOut className="h-4 w-4" /> Logout</button>
         </div>
       </aside>
 

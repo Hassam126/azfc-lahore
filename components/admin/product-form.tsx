@@ -13,7 +13,7 @@ import { FoodImage } from '@/components/shop/food-image';
 type Row = { size: string; price: string };
 
 type Props = {
-  product: MenuItem | null; // null = naya product
+  product: MenuItem | null; // null = new product
   categories: string[];
   onClose: () => void;
   onSaved: () => void;
@@ -62,16 +62,16 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
     e.preventDefault();
     setError(null);
 
-    if (!name.trim()) return setError('Product ka naam likhein.');
-    if (!category) return setError('Category chunein.');
+    if (!name.trim()) return setError('Enter the product name.');
+    if (!category) return setError('Choose a category.');
 
     const prices: Record<string, number> = {};
     for (const row of rows) {
       const size = row.size.trim();
       const price = Number(row.price);
-      if (!size) return setError('Har price ke saath size/naam likhein (e.g. Regular, Large).');
-      if (!Number.isInteger(price) || price <= 0) return setError(`"${size}" ki price poora number (0 se zyada) honi chahiye.`);
-      if (prices[size] !== undefined) return setError(`Size "${size}" do dafa likha hai.`);
+      if (!size) return setError('Add a size or label with every price (e.g. Regular, Large).');
+      if (!Number.isInteger(price) || price <= 0) return setError(`The price for "${size}" must be a whole number greater than 0.`);
+      if (prices[size] !== undefined) return setError(`The size "${size}" is listed twice.`);
       prices[size] = price;
     }
 
@@ -95,16 +95,16 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
         : await supabase.from('menu_items').insert([payload]);
 
       if (dbError) {
-        if (file && imageUrl) await deleteProductImage(imageUrl); // nayi upload ki hui image ka kachra saaf
+        if (file && imageUrl) await deleteProductImage(imageUrl); // clean up the image we just uploaded
         throw new Error(dbError.message);
       }
 
-      // Purani image tab hatayein jab nayi lagi ho ya hatai gayi ho.
+      // Delete the old image only when it was replaced or removed.
       if (product?.image_url && (file || removeImage)) await deleteProductImage(product.image_url);
 
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Save nahi ho saka.');
+      setError(err instanceof Error ? err.message : 'Could not save.');
       setSaving(false);
     }
   }
@@ -135,12 +135,12 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
                 <button
                   type="button"
                   onClick={() => { setFile(null); setRemoveImage(true); if (fileInput.current) fileInput.current.value = ''; }}
-                  className="flex items-center gap-1 text-xs text-red-400 hover:underline"
+                  className="flex items-center gap-1 text-xs text-red-600 hover:underline"
                 >
                   <X className="h-3.5 w-3.5" /> Remove image
                 </button>
               )}
-              <p className="text-xs text-muted">JPG, PNG ya WebP, max 5 MB.</p>
+              <p className="text-xs text-muted">JPG, PNG or WebP, max 5 MB.</p>
             </div>
           </div>
         </div>
@@ -173,7 +173,7 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
                   onClick={() => setRows((prev) => prev.filter((_, idx) => idx !== i))}
                   disabled={rows.length === 1}
                   aria-label="Remove price"
-                  className="rounded-lg p-2 text-red-400 hover:bg-surface-2 disabled:opacity-30"
+                  className="rounded-lg p-2 text-red-600 hover:bg-surface-2 disabled:opacity-30"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -183,21 +183,21 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
           <Button variant="ghost" size="sm" className="mt-2" onClick={() => setRows((prev) => [...prev, { size: '', price: '' }])}>
             <Plus className="h-4 w-4" /> Add size
           </Button>
-          <p className="mt-1 text-xs text-muted">Sirf ek price ho to size mein &quot;Regular&quot; likh dein.</p>
+          <p className="mt-1 text-xs text-muted">If there is only one price, enter &quot;Regular&quot; as the size.</p>
         </div>
 
         <div className="flex flex-wrap gap-6">
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={isAvailable} onChange={(e) => setIsAvailable(e.target.checked)} className="h-4 w-4 accent-yellow-400" />
-            Available (website par dikhe)
+            <input type="checkbox" checked={isAvailable} onChange={(e) => setIsAvailable(e.target.checked)} className="h-4 w-4 accent-red-700" />
+            Available (shown on the website)
           </label>
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={isPopular} onChange={(e) => setIsPopular(e.target.checked)} className="h-4 w-4 accent-yellow-400" />
-            Popular (homepage par)
+            <input type="checkbox" checked={isPopular} onChange={(e) => setIsPopular(e.target.checked)} className="h-4 w-4 accent-red-700" />
+            Popular (shown on the homepage)
           </label>
         </div>
 
-        {error && <p role="alert" className="rounded-xl border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">{error}</p>}
+        {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
         <div className="flex justify-end gap-2 border-t border-line pt-4">
           <Button variant="ghost" onClick={onClose} disabled={saving}>Cancel</Button>

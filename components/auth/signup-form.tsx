@@ -42,10 +42,10 @@ export function SignupForm() {
 
   if (needsConfirm) {
     return (
-      <div className="space-y-3 rounded-2xl border border-emerald-700 bg-emerald-950/50 p-6 text-center">
-        <MailCheck className="mx-auto h-10 w-10 text-emerald-400" />
+      <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+        <MailCheck className="mx-auto h-10 w-10 text-emerald-600" />
         <h2 className="text-lg font-bold">Check your email</h2>
-        <p className="text-sm text-neutral-300">
+        <p className="text-sm text-muted">
           Humne <strong>{email}</strong> par confirmation link bheja hai. Link kholne ke baad login karein.
         </p>
         <Link href="/login" className="inline-block text-sm font-semibold text-brand hover:underline">Go to login</Link>
@@ -73,7 +73,7 @@ export function SignupForm() {
           onChange={(e) => setPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
       </Field>
       {error && (
-        <p role="alert" className="rounded-xl border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">{error}</p>
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
       )}
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading ? 'Creating account…' : 'Create account'}
