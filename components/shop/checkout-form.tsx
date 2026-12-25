@@ -1,0 +1,220 @@
+'use client';
+
+import { useState } from 'react';
+import { CheckCircle2, Minus, Plus, Trash2 } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import { useShopData } from '@/lib/data';
+import { formatPrice } from '@/lib/format';
+import { mainBranch } from '@/lib/site';
+import { Button, ButtonLink } from '@/components/ui/button';
+import { Container } from '@/components/ui/container';
+import { useCart } from '@/components/shop/cart-context';
+
+const inputClass =
+  'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm placeholder:text-muted/70 focus:border-brand focus:outline-none';
+
+export function CheckoutForm() {
+  const { cart, totalAmount, updateQty, clearCart } = useCart();
+  const { settings, branches } = useShopData();
+
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const minOrder = settings.min_order;
+  const branch = mainBranch(branches);
+
+  async function placeOrder(e: React.FormEvent) {
+    e.preventDefault();
+    if (totalAmount < minOrder || !settings.is_accepting_orders) return;
+    setIsSubmitting(true);
+    setErrorMsg(null);
+
+    const orderNumber = `AZFC-${Date.now().toString().slice(-6)}`;
+    const { error } = await supabase.from('orders').insert([
+      {
+        order_number: orderNumber,
+        branch_id: branch?.id ?? 1,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        delivery_address: deliveryAddress,
+        source: 'WEBSITE',
+        status: 'NEW',
+        items: cart,
+        total_amount: totalAmount,
+        notes,
+      },
+    ]);
+    setIsSubmitting(false);
+
+    if (error) {
+      setErrorMsg('Order place nahi ho saka: ' + error.message);
+      return;
+    }
+    setOrderSuccess(orderNumber);
+    clearCart();
+    setCustomerName('');
+    setCustomerPhone('');
+    setDeliveryAddress('');
+    setNotes('');
+  }
+
+  if (orderSuccess) {
+    return (
+      <Container className="max-w-lg py-16">
+        <div className="animate-rise">
+            <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+              <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+              <h3 className="text-xl font-bold">Order Confirmed!</h3>
+              <p className="text-sm text-muted">
+                Order ID: <span className="font-mono font-bold text-brand">{orderSuccess}</span>
+              </p>
+              <p className="text-xs text-muted">
+                Aapka order live Counter & Kitchen screen par bhej diya gaya hai! Delivery in{' '}
+                {settings.delivery_time}.
+              </p>
+            </div>
+        </div>
+        <div className="mt-6 flex justify-center">
+          <ButtonLink href="/menu">Order more</ButtonLink>
+        </div>
+      </Container>
+    );
+  }
+
+  if (cart.length === 0) {
+    return (
+      <Container className="py-24 text-center">
+        <p className="mb-5 text-muted">Your cart is empty.</p>
+        <ButtonLink href="/menu">See the menu</ButtonLink>
+      </Container>
+    );
+  }
+
+  return (
+    <Container className="grid items-start gap-6 py-10 lg:grid-cols-[1.3fr_1fr]">
+              <form onSubmit={placeOrder} className="animate-rise space-y-3 rounded-3xl border border-line bg-surface p-6">
+                <h3 className="text-sm font-bold text-brand">Delivery Details (Cash on Delivery)</h3>
+                <input
+                  required
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Your Name (e.g. Bilal Ahmed)"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  className={inputClass}
+                />
+                <input
+                  required
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  pattern="[0-9+\- ]{10,15}"
+                  title="Valid mobile number likhein, e.g. 0300-1234567"
+                  placeholder="Mobile Number (e.g. 0300-1234567)"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  className={inputClass}
+                />
+                <textarea
+                  required
+                  rows={2}
+                  autoComplete="street-address"
+                  placeholder="Complete House / Street Address in Lahore"
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  placeholder="Special Instructions (Extra spicy, cold drink flavor...)"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className={inputClass}
+                />
+
+                <div className="space-y-1 rounded-xl bg-background p-3 text-sm">
+                  <div className="flex justify-between text-muted">
+                    <span>Delivery Fee</span>
+                    <span className="font-semibold text-emerald-600">FREE</span>
+                  </div>
+                  <div className="flex justify-between border-t border-line pt-1 text-base font-bold">
+                    <span>Total Payable</span>
+                    <span className="text-brand">{formatPrice(totalAmount)}</span>
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full font-extrabold"
+                  disabled={isSubmitting || totalAmount < minOrder || !settings.is_accepting_orders}
+                >
+                  {isSubmitting ? 'Placing Order...' : `Confirm Order • ${formatPrice(totalAmount)}`}
+                </Button>
+              </form>
+      <aside className="space-y-3 rounded-3xl border border-line bg-surface-2/60 p-5 lg:sticky lg:top-24">
+        <h2 className="font-display text-3xl font-black uppercase">Your order</h2>
+              <ul className="space-y-2.5">
+                {cart.map((item) => (
+                  <li
+                    key={item.key}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-background p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{item.name}</p>
+                      <p className="text-xs text-muted">
+                        {item.size} • {formatPrice(item.price * item.qty)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => updateQty(item.key, -1)}
+                        aria-label={item.qty === 1 ? `Remove ${item.name}` : `Decrease ${item.name}`}
+                        className="rounded-md bg-surface-2 p-1 hover:bg-line"
+                      >
+                        {item.qty === 1 ? (
+                          <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                        ) : (
+                          <Minus className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      <span className="w-5 text-center text-sm font-bold">{item.qty}</span>
+                      <button
+                        onClick={() => updateQty(item.key, 1)}
+                        aria-label={`Increase ${item.name}`}
+                        className="rounded-md bg-surface-2 p-1 hover:bg-line"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {!settings.is_accepting_orders && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  We aren’t taking online orders right now. Please try again a little later.
+                </div>
+              )}
+
+              {totalAmount < minOrder && (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                  Minimum order for Free Delivery is <strong>{formatPrice(minOrder)}</strong>. Add{' '}
+                  {formatPrice(minOrder - totalAmount)} more.
+                </div>
+              )}
+
+      </aside>
+    </Container>
+  );
+}
