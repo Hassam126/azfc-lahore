@@ -84,7 +84,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <h1 className="font-display text-4xl font-black uppercase">Dashboard</h1>
-      <p className="mt-1 text-sm text-muted">Overview of your restaurant.</p>
+      <p className="mt-1 text-sm text-muted">Your restaurant at a glance.</p>
 
       {error ? (
         <p className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">

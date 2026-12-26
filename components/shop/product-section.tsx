@@ -14,7 +14,7 @@ export function PopularProducts() {
   const { menu, loading, error } = useShopData();
   const regular = menu.filter((m) => !isDealCategory(m.category));
   const flagged = regular.filter((m) => m.is_popular);
-  const items = (flagged.length > 0 ? flagged : regular).slice(0, 8);
+  const items = (flagged.length > 0 ? flagged : regular).slice(0, 4);
 
   if (!loading && !error && items.length === 0) return null;
 
@@ -30,7 +30,7 @@ export function PopularProducts() {
         />
         {error ? (
           <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            Menu load nahi ho saka. Page refresh karein, ya `.env.local` keys check karein.
+            Could not load the menu. Please refresh the page.
           </p>
         ) : (
           <Grid>
@@ -46,7 +46,7 @@ export function PopularProducts() {
 
 export function SpecialDeals() {
   const { menu, loading, error } = useShopData();
-  const deals = menu.filter((m) => isDealCategory(m.category)).slice(0, 8);
+  const deals = menu.filter((m) => isDealCategory(m.category)).slice(0, 4);
 
   if (!loading && !error && deals.length === 0) return null;
 

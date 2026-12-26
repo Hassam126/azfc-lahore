@@ -79,7 +79,7 @@ export function MenuBrowser() {
 
       {error ? (
         <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Menu load nahi ho saka. Page refresh karein, ya `.env.local` keys check karein.
+          Could not load the menu. Please refresh the page.
         </p>
       ) : loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

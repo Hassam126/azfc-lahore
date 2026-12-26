@@ -13,7 +13,7 @@ import { FoodImage } from '@/components/shop/food-image';
 type Row = { size: string; price: string };
 
 type Props = {
-  product: MenuItem | null; // null = new product
+  product: MenuItem | null; // null = naya product
   categories: string[];
   onClose: () => void;
   onSaved: () => void;
@@ -63,15 +63,15 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
     setError(null);
 
     if (!name.trim()) return setError('Enter the product name.');
-    if (!category) return setError('Choose a category.');
+    if (!category) return setError('Category chunein.');
 
     const prices: Record<string, number> = {};
     for (const row of rows) {
       const size = row.size.trim();
       const price = Number(row.price);
-      if (!size) return setError('Add a size or label with every price (e.g. Regular, Large).');
-      if (!Number.isInteger(price) || price <= 0) return setError(`The price for "${size}" must be a whole number greater than 0.`);
-      if (prices[size] !== undefined) return setError(`The size "${size}" is listed twice.`);
+      if (!size) return setError('Give every price a size or label (e.g. Regular, Large).');
+      if (!Number.isInteger(price) || price <= 0) return setError(`The price for "${size}" must be a whole number above 0.`);
+      if (prices[size] !== undefined) return setError(`Size "${size}" is entered twice.`);
       prices[size] = price;
     }
 
@@ -95,11 +95,11 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
         : await supabase.from('menu_items').insert([payload]);
 
       if (dbError) {
-        if (file && imageUrl) await deleteProductImage(imageUrl); // clean up the image we just uploaded
+        if (file && imageUrl) await deleteProductImage(imageUrl); // nayi upload ki hui image ka kachra saaf
         throw new Error(dbError.message);
       }
 
-      // Delete the old image only when it was replaced or removed.
+      // Purani image tab hatayein jab nayi lagi ho ya hatai gayi ho.
       if (product?.image_url && (file || removeImage)) await deleteProductImage(product.image_url);
 
       onSaved();
@@ -193,7 +193,7 @@ export function ProductForm({ product, categories, onClose, onSaved }: Props) {
           </label>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" checked={isPopular} onChange={(e) => setIsPopular(e.target.checked)} className="h-4 w-4 accent-red-700" />
-            Popular (shown on the homepage)
+            Popular (shown on the home page)
           </label>
         </div>
 

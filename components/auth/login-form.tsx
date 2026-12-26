@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Field, inputClass } from '@/components/ui/field';
@@ -20,13 +20,16 @@ export function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Page chorne par button ko reset karein, warna wapas aane par "Signing in" atka rehta hai.
+  useEffect(() => () => setLoading(false), []);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error) {
-      setError(error.message === 'Invalid login credentials' ? 'Email ya password galat hai.' : error.message);
+      setError(error.message === 'Invalid login credentials' ? 'Incorrect email or password.' : error.message);
       setLoading(false);
       return;
     }
@@ -50,7 +53,7 @@ export function LoginForm() {
         {loading ? 'Signing in…' : 'Login'}
       </Button>
       <p className="text-center text-sm text-muted">
-        Account nahi hai?{' '}
+        Don't have an account?{' '}
         <Link href="/signup" className="font-semibold text-brand hover:underline">Sign up</Link>
       </p>
     </form>

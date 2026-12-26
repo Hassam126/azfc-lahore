@@ -12,7 +12,7 @@ export function DealsList() {
   return (
     <Container className="py-10">
       {error ? (
-        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Deals load nahi ho sakeen. Page refresh karein.</p>
+        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Could not load deals. Please refresh the page.</p>
       ) : !loading && deals.length === 0 ? (
         <p className="py-16 text-center text-muted">No deals right now.</p>
       ) : (

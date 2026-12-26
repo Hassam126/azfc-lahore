@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Deals | AZFC Pizza & Fast Food' };
 export default function DealsPage() {
   return (
     <>
-      <PageBanner title="Deals" text="Pizza, burger aur drink ke combos, ek saath sasti qeemat mein." />
+      <PageBanner title="Deals" text="Pizza, burger and drink combos at a better price." />
       <DealsList />
     </>
   );

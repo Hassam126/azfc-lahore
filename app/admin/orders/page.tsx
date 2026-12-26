@@ -48,7 +48,7 @@ export default function AdminOrdersPage() {
     };
   }, [version]);
 
-  // Refresh the list automatically every 20 seconds.
+  // Naye orders har 20 second baad khud aa jayein.
   useEffect(() => {
     const timer = setInterval(refresh, 20000);
     return () => clearInterval(timer);
@@ -58,7 +58,7 @@ export default function AdminOrdersPage() {
     setError(null);
     const { data, error } = await supabase.from('orders').update({ status }).eq('id', order.id).select('id');
     if (error) setError(error.message);
-    else if (!data?.length) setError('Could not save the status. Check the UPDATE policy (RLS) on the orders table in Supabase.');
+    else if (!data?.length) setError('Status was not saved. Check the UPDATE policy (RLS) on orders in Supabase.');
     refresh();
   }
 
@@ -88,7 +88,7 @@ export default function AdminOrdersPage() {
         {!orders ? (
           !error && <p className="text-muted">Loading…</p>
         ) : visible.length === 0 ? (
-          <p className="rounded-2xl border border-line bg-surface p-10 text-center text-muted xl:col-span-2">No orders found.</p>
+          <p className="rounded-2xl border border-line bg-surface p-10 text-center text-muted xl:col-span-2">No orders.</p>
         ) : (
           visible.map((o) => (
             <article key={o.id} className="rounded-2xl border border-line bg-surface p-5">

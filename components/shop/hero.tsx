@@ -32,7 +32,7 @@ export function Hero() {
               size="lg"
               onClick={() =>
                 // TODO (teammate): yahan Vapi Live Call SDK connect hoga.
-                alert('AI Voice Agent Demo: Step 6 mein hum yahan Vapi Live Call SDK connect karenge!')
+                alert('AI Voice Agent demo: live calling is coming soon.')
               }
             >
               <PhoneCall className="h-4 w-4" /> Order via AI Call

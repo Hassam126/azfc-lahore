@@ -48,7 +48,7 @@ export default function AdminSettingsPage() {
     const { data, error } = await supabase.from('settings').upsert(rows, { onConflict: 'key' }).select('key');
     setSaving(false);
     if (error) setError(error.message);
-    else if (!data?.length) setError('Could not save. Check the Row Level Security (RLS) policies on the settings table in Supabase.');
+    else if (!data?.length) setError('Not saved. Check the settings policy (RLS) in Supabase.');
     else setSaved(true);
   }
 
