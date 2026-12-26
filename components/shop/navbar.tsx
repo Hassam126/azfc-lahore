@@ -48,11 +48,7 @@ export function Navbar() {
         <button onClick={() => { close(); signOut(); }} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold hover:bg-surface-2">
           <LogOut className="h-4 w-4" /> Logout
         </button>
-      ) : (
-        <Link href="/login" onClick={close} className="rounded-full px-3 py-2 text-sm font-bold hover:bg-surface-2">
-          Login
-        </Link>
-      )}
+      ) : null}
     </>
   );
 

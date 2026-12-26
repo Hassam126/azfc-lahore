@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -9,7 +8,7 @@ import { Field, inputClass } from '@/components/ui/field';
 
 /** Sirf apni site ke andar ke raste allow karo (open-redirect se bachao). */
 function safeNext(value: string | null) {
-  return value && value.startsWith('/') && !value.startsWith('//') ? value : '/';
+  return value && value.startsWith('/') && !value.startsWith('//') ? value : '/admin';
 }
 
 export function LoginForm() {
@@ -52,10 +51,6 @@ export function LoginForm() {
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading ? 'Signing in…' : 'Login'}
       </Button>
-      <p className="text-center text-sm text-muted">
-        Don't have an account?{' '}
-        <Link href="/signup" className="font-semibold text-brand hover:underline">Sign up</Link>
-      </p>
     </form>
   );
 }
