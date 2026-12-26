@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Checkout | AZFC Pizza & Fast Food' }
 export default function CheckoutPage() {
   return (
     <>
-      <PageBanner title="Checkout" text="Delivery ki details likhein. Payment cash on delivery." />
+      <PageBanner title="Checkout" text="Enter your delivery details. Pay cash on delivery." />
       <CheckoutForm />
     </>
   );

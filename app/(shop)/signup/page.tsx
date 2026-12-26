@@ -8,7 +8,7 @@ export default function SignupPage() {
   return (
     <Container className="max-w-md py-12">
       <h1 className="mb-1 font-display text-2xl font-black uppercase">Create your account</h1>
-      <p className="mb-6 text-sm text-muted">Fast checkout aur order tracking ke liye account banayein.</p>
+      <p className="mb-6 text-sm text-muted">Create an account for faster checkout and order tracking.</p>
       <div className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-ink/5">
         <SignupForm />
       </div>

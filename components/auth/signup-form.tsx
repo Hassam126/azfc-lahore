@@ -22,7 +22,7 @@ export function SignupForm() {
     e.preventDefault();
     setError(null);
     if (password.length < 8) {
-      setError('Password kam az kam 8 characters ka hona chahiye.');
+      setError('Password must be at least 8 characters.');
       return;
     }
     setLoading(true);
@@ -46,7 +46,7 @@ export function SignupForm() {
         <MailCheck className="mx-auto h-10 w-10 text-emerald-600" />
         <h2 className="text-lg font-bold">Check your email</h2>
         <p className="text-sm text-muted">
-          Humne <strong>{email}</strong> par confirmation link bheja hai. Link kholne ke baad login karein.
+          We sent a confirmation link to <strong>{email}</strong>. Open it, then log in.
         </p>
         <Link href="/login" className="inline-block text-sm font-semibold text-brand hover:underline">Go to login</Link>
       </div>
@@ -61,14 +61,14 @@ export function SignupForm() {
       </Field>
       <Field label="Mobile number" htmlFor="phone">
         <input id="phone" type="tel" required autoComplete="tel" inputMode="tel" value={phone}
-          pattern="[0-9+\- ]{10,15}" title="Valid mobile number likhein, e.g. 0300-1234567"
+          pattern="[0-9+\- ]{10,15}" title="Enter a valid mobile number, e.g. 0300-1234567"
           onChange={(e) => setPhone(e.target.value)} className={inputClass} placeholder="0300-1234567" />
       </Field>
       <Field label="Email" htmlFor="email">
         <input id="email" type="email" required autoComplete="email" value={email}
           onChange={(e) => setEmail(e.target.value)} className={inputClass} placeholder="you@example.com" />
       </Field>
-      <Field label="Password" htmlFor="password" hint="Kam az kam 8 characters.">
+      <Field label="Password" htmlFor="password" hint="At least 8 characters.">
         <input id="password" type="password" required minLength={8} autoComplete="new-password" value={password}
           onChange={(e) => setPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
       </Field>
@@ -79,7 +79,7 @@ export function SignupForm() {
         {loading ? 'Creating account…' : 'Create account'}
       </Button>
       <p className="text-center text-sm text-muted">
-        Pehle se account hai?{' '}
+        Already have an account?{' '}
         <Link href="/login" className="font-semibold text-brand hover:underline">Login</Link>
       </p>
     </form>

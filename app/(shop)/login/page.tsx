@@ -9,7 +9,7 @@ export default function LoginPage() {
   return (
     <Container className="max-w-md py-12">
       <h1 className="mb-1 font-display text-2xl font-black uppercase">Welcome back</h1>
-      <p className="mb-6 text-sm text-muted">Login karke apna order aur account manage karein.</p>
+      <p className="mb-6 text-sm text-muted">Log in to manage your orders and account.</p>
       <div className="rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-ink/5">
         <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
           <LoginForm />

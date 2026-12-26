@@ -89,7 +89,7 @@ export function ProductManager({ dealsOnly = false }: { dealsOnly?: boolean }) {
     <div className="mx-auto max-w-6xl">
       <PageHeader
         title={dealsOnly ? 'Deals' : 'Products'}
-        text={dealsOnly ? 'Create deals, update prices and add photos.' : 'Manage your menu items here.'}
+        text={dealsOnly ? 'Create deals, change prices and add photos.' : 'Manage your menu items here.'}
       >
         <Button onClick={() => setForm({ product: null, nonce: Date.now() })}>
           <Plus className="h-4 w-4" /> {dealsOnly ? 'Add deal' : 'Add product'}
@@ -174,7 +174,7 @@ export function ProductManager({ dealsOnly = false }: { dealsOnly?: boolean }) {
         <Modal title="Delete product?" onClose={() => !busy && setToDelete(null)}>
           <p className="text-sm text-muted">
             <strong>{toDelete.name}</strong> will be deleted permanently. Past orders are not affected. To remove it
-            only temporarily, set it to &quot;Hidden&quot; instead.
+            temporarily, mark it &quot;Hidden&quot; instead.
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setToDelete(null)} disabled={busy}>Cancel</Button>

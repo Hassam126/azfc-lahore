@@ -38,7 +38,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="max-w-sm space-y-4 rounded-3xl border border-line bg-surface p-8 text-center">
           <ShieldAlert className="mx-auto h-10 w-10 text-brand" />
           <h1 className="text-xl font-bold">Access denied</h1>
-          <p className="text-sm text-muted">Your account does not have admin permission.</p>
+          <p className="text-sm text-muted">Your account does not have admin access.</p>
           <div className="flex justify-center gap-2">
             <ButtonLink href="/" variant="secondary">Go to website</ButtonLink>
             <Button variant="ghost" onClick={signOut}>Logout</Button>

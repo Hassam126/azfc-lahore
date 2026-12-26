@@ -7,8 +7,8 @@ export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 export function validateImage(file: File): string | null {
-  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return 'Sirf JPG, PNG ya WebP image upload karein.';
-  if (file.size > MAX_IMAGE_BYTES) return 'Image 5 MB se choti honi chahiye.';
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) return 'Only JPG, PNG or WebP images can be uploaded.';
+  if (file.size > MAX_IMAGE_BYTES) return 'The image must be smaller than 5 MB.';
   return null;
 }
 

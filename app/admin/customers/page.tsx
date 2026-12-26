@@ -45,7 +45,7 @@ export default function AdminCustomersPage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader title="Customers" text="Everyone who has placed an order, grouped by mobile number." />
+      <PageHeader title="Customers" text="People who have ordered, grouped by mobile number." />
       <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name or number…" aria-label="Search customers" className={`${inputClass} mt-6`} />
       <ErrorBox message={error} />
       <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-surface">
@@ -55,7 +55,7 @@ export default function AdminCustomersPage() {
           </thead>
           <tbody>
             {visible.length === 0 ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">{list ? 'No customers yet.' : 'Loading…'}</td></tr>
+              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">{list ? 'No customers found.' : 'Loading…'}</td></tr>
             ) : (
               visible.map((c) => (
                 <tr key={c.phone} className="border-b border-line/60 last:border-0">

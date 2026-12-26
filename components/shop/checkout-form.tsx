@@ -52,7 +52,7 @@ export function CheckoutForm() {
     setIsSubmitting(false);
 
     if (error) {
-      setErrorMsg('Order place nahi ho saka: ' + error.message);
+      setErrorMsg('Could not place the order: ' + error.message);
       return;
     }
     setOrderSuccess(orderNumber);
@@ -74,7 +74,7 @@ export function CheckoutForm() {
                 Order ID: <span className="font-mono font-bold text-brand">{orderSuccess}</span>
               </p>
               <p className="text-xs text-muted">
-                Aapka order live Counter & Kitchen screen par bhej diya gaya hai! Delivery in{' '}
+                Your order has been sent to the live Counter & Kitchen screen! Delivery in{' '}
                 {settings.delivery_time}.
               </p>
             </div>
@@ -114,7 +114,7 @@ export function CheckoutForm() {
                   autoComplete="tel"
                   inputMode="tel"
                   pattern="[0-9+\- ]{10,15}"
-                  title="Valid mobile number likhein, e.g. 0300-1234567"
+                  title="Enter a valid mobile number, e.g. 0300-1234567"
                   placeholder="Mobile Number (e.g. 0300-1234567)"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}

@@ -15,7 +15,7 @@ const cards = [
 export default function ContactPage() {
   return (
     <>
-      <PageBanner title="Contact" text="Order, sawal ya shikayat: humein call karein ya Iqbal Town aayein." />
+      <PageBanner title="Contact" text="Orders, questions or feedback: call us or visit us in Iqbal Town." />
       <Container className="grid gap-6 py-10 lg:grid-cols-[1fr_1.4fr]">
         <div className="space-y-4">
           {cards.map(({ icon: Icon, title, text, href }) => (

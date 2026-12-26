@@ -9,7 +9,7 @@ import { inputClass } from '@/components/ui/field';
 import { ErrorBox, PageHeader } from '@/components/admin/page-header';
 
 const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const DENIED = 'Could not save. Check the Row Level Security (RLS) policies on the categories table in Supabase.';
+const DENIED = 'Not saved. Check the categories policy (RLS) in Supabase.';
 
 export default function AdminCategoriesPage() {
   const [list, setList] = useState<Category[] | null>(null);
@@ -60,7 +60,7 @@ export default function AdminCategoriesPage() {
 
   async function patch(cat: Category, change: Partial<Category>) {
     if (report(await supabase.from('categories').update(change).eq('id', cat.id).select('id'))) {
-      // Products store the category name as text, so rename them too.
+      // Products category ka naam text mein rakhte hain, is liye rename par unhein bhi badlein.
       if (change.name) {
         const { error } = await supabase.from('menu_items').update({ category: change.name }).eq('category', cat.name);
         if (error) setError(error.message);
@@ -77,10 +77,10 @@ export default function AdminCategoriesPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Categories" text="Sections of your menu. A lower number appears first. A category can only be deleted when it has no products." />
+      <PageHeader title="Categories" text="Menu sections. Lower numbers appear first." />
 
       <form onSubmit={add} className="mt-6 flex gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} required placeholder="New category, e.g. Drinks" aria-label="New category" />
+        <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="New category, e.g. Drinks" aria-label="New category" />
         <Button type="submit"><Plus className="h-4 w-4" /> Add</Button>
       </form>
 
@@ -118,7 +118,7 @@ export default function AdminCategoriesPage() {
               <button
                 onClick={() => remove(cat)}
                 disabled={!!counts[cat.name]}
-                title={counts[cat.name] ? 'Remove or move its products first' : 'Delete'}
+                title={counts[cat.name] ? 'Remove its products first' : 'Delete'}
                 aria-label={`Delete ${cat.name}`}
                 className="rounded-lg p-2 text-red-600 hover:bg-surface-2 disabled:opacity-30"
               >
