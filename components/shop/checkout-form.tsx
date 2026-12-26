@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useShopData } from '@/lib/data';
 import { formatPrice } from '@/lib/format';
 import { mainBranch } from '@/lib/site';
+import { clearSavedCustomer, saveCustomer, useSavedCustomer, type SavedCustomer } from '@/lib/saved-customer';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { useCart } from '@/components/shop/cart-context';
@@ -17,9 +18,14 @@ export function CheckoutForm() {
   const { cart, totalAmount, updateQty, clearCart } = useCart();
   const { settings, branches } = useShopData();
 
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [deliveryAddress, setDeliveryAddress] = useState('');
+  // Details from the customer's last order (kept in this browser only). Typing overrides them.
+  const saved = useSavedCustomer();
+  const [edits, setEdits] = useState<Partial<SavedCustomer>>({});
+  const [remember, setRemember] = useState(true);
+  const customerName = edits.name ?? saved.name;
+  const customerPhone = edits.phone ?? saved.phone;
+  const deliveryAddress = edits.address ?? saved.address;
+  const hasSaved = Boolean(saved.name || saved.phone || saved.address);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState<string | null>(null);
@@ -57,9 +63,12 @@ export function CheckoutForm() {
     }
     setOrderSuccess(orderNumber);
     clearCart();
-    setCustomerName('');
-    setCustomerPhone('');
-    setDeliveryAddress('');
+    if (remember) {
+      saveCustomer({ name: customerName.trim(), phone: customerPhone.trim(), address: deliveryAddress.trim() });
+    } else {
+      clearSavedCustomer();
+    }
+    setEdits({});
     setNotes('');
   }
 
@@ -105,7 +114,7 @@ export function CheckoutForm() {
                   autoComplete="name"
                   placeholder="Your Name (e.g. Bilal Ahmed)"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
+                  onChange={(e) => setEdits((p) => ({ ...p, name: e.target.value }))}
                   className={inputClass}
                 />
                 <input
@@ -117,7 +126,7 @@ export function CheckoutForm() {
                   title="Enter a valid mobile number, e.g. 0300-1234567"
                   placeholder="Mobile Number (e.g. 0300-1234567)"
                   value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  onChange={(e) => setEdits((p) => ({ ...p, phone: e.target.value }))}
                   className={inputClass}
                 />
                 <textarea
@@ -126,7 +135,7 @@ export function CheckoutForm() {
                   autoComplete="street-address"
                   placeholder="Complete House / Street Address in Lahore"
                   value={deliveryAddress}
-                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  onChange={(e) => setEdits((p) => ({ ...p, address: e.target.value }))}
                   className={inputClass}
                 />
                 <input
@@ -136,6 +145,30 @@ export function CheckoutForm() {
                   onChange={(e) => setNotes(e.target.value)}
                   className={inputClass}
                 />
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <label className="flex items-center gap-2 font-medium">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                      className="h-4 w-4 accent-brand"
+                    />
+                    Remember my details on this device
+                  </label>
+                  {hasSaved && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearSavedCustomer();
+                        setEdits({});
+                      }}
+                      className="text-muted underline hover:text-foreground"
+                    >
+                      Clear saved details
+                    </button>
+                  )}
+                </div>
 
                 <div className="space-y-1 rounded-xl bg-background p-3 text-sm">
                   <div className="flex justify-between text-muted">
