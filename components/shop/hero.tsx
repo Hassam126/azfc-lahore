@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Vapi from '@vapi-ai/web';
 import {
   CheckCircle2,
+  ClipboardList,
   Clock,
   Mic,
   Phone,
@@ -30,6 +31,8 @@ interface OrderFormState {
   total_amount: string;
 }
 
+type CallViewMode = 'voice' | 'menu' | 'form';
+
 const STORAGE_KEY = 'azfc_customer_details';
 
 export function Hero() {
@@ -41,10 +44,11 @@ export function Hero() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
 
-  // Live UI States
+  // Smart Screen Flow: start clean ('voice') -> 'menu' -> 'form'
+  const [viewMode, setViewMode] = useState<CallViewMode>('voice');
+  const [menuSearch, setMenuSearch] = useState('');
   const [subtitle, setSubtitle] = useState('Connecting to AZFC AI Assistant...');
   const [speaker, setSpeaker] = useState<'assistant' | 'user'>('assistant');
-  const [showMenu, setShowMenu] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [orderConfirmed, setOrderConfirmed] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -88,28 +92,53 @@ export function Hero() {
     vapi.on('call-start', () => {
       setCallStatus('active');
       setCallDuration(0);
+      setViewMode('voice'); // Start with clean voice screen (NO form yet)
+      setMenuSearch('');
       setOrderConfirmed(null);
       setErrorMsg(null);
-      setSubtitle('Salam! Tell me what you would like to order today.');
+      setSubtitle('Salam! Tell me what you would like to eat today.');
     });
 
     vapi.on('call-end', () => {
       setCallStatus('idle');
       setIsSpeaking(false);
       setCallDuration(0);
+      setViewMode('voice');
+      setMenuSearch('');
     });
 
     vapi.on('speech-start', () => setIsSpeaking(true));
     vapi.on('speech-end', () => setIsSpeaking(false));
 
     vapi.on('message', (message: any) => {
-      // 1. Live Subtitles (what AI or customer says)
+      // 1. Live Subtitles + smart menu filter backup
       if (message?.type === 'transcript' && message?.transcript) {
+        const text = String(message.transcript);
         setSpeaker(message.role === 'user' ? 'user' : 'assistant');
-        setSubtitle(message.transcript);
+        setSubtitle(text);
+
+        if (message.role === 'user' && message.transcriptType === 'final') {
+          const lower = text.toLowerCase();
+          if (lower.includes('menu') || lower.includes('show me') || lower.includes('what do you have')) {
+            setViewMode('menu');
+            setMenuSearch('');
+          } else if (lower.includes('zinger')) {
+            setViewMode('menu');
+            setMenuSearch('zinger');
+          } else if (lower.includes('pizza')) {
+            setViewMode('menu');
+            setMenuSearch('pizza');
+          } else if (lower.includes('burger')) {
+            setViewMode('menu');
+            setMenuSearch('burger');
+          } else if (lower.includes('deal')) {
+            setViewMode('menu');
+            setMenuSearch('deal');
+          }
+        }
       }
 
-      // 2. Auto-fill Order Form & Show Menu from Vapi tool calls
+      // 2. Vapi Tool Calls -> Switch screen & auto-fill form
       if (message?.type === 'tool-calls') {
         const calls = message.toolCallList || message.toolCalls || [];
         for (const call of calls) {
@@ -127,33 +156,33 @@ export function Hero() {
             args = rawArgs;
           }
 
-          if (name === 'UpdateOrderForm') {
-            setForm((prev) => {
-              const next: OrderFormState = {
-                ...prev,
-                ...(args.customer_name ? { customer_name: String(args.customer_name) } : {}),
-                ...(args.customer_phone ? { customer_phone: String(args.customer_phone) } : {}),
-                ...(args.delivery_address ? { delivery_address: String(args.delivery_address) } : {}),
-                ...(args.landmark ? { landmark: String(args.landmark) } : {}),
-                ...(args.items
-                  ? {
-                    items: Array.isArray(args.items)
-                      ? args.items
-                        .map((i: any) => (typeof i === 'string' ? i : `${i.qty || 1}x ${i.name}`))
-                        .join(', ')
-                      : String(args.items),
-                  }
-                  : {}),
-                ...(args.total_amount || args.total
-                  ? { total_amount: String(args.total_amount || args.total) }
-                  : {}),
-              };
-              return next;
-            });
+          if (name === 'ShowMenu') {
+            setViewMode('menu');
+            setMenuSearch(args.query || args.category || args.item || '');
           }
 
-          if (name === 'ShowMenu') {
-            setShowMenu(true);
+          if (name === 'UpdateOrderForm') {
+            // Switch to form ONLY when AI starts collecting/confirming order details
+            setViewMode('form');
+            setForm((prev) => ({
+              ...prev,
+              ...(args.customer_name ? { customer_name: String(args.customer_name) } : {}),
+              ...(args.customer_phone ? { customer_phone: String(args.customer_phone) } : {}),
+              ...(args.delivery_address ? { delivery_address: String(args.delivery_address) } : {}),
+              ...(args.landmark ? { landmark: String(args.landmark) } : {}),
+              ...(args.items
+                ? {
+                  items: Array.isArray(args.items)
+                    ? args.items
+                      .map((i: any) => (typeof i === 'string' ? i : `${i.qty || 1}x ${i.name}`))
+                      .join(', ')
+                    : String(args.items),
+                }
+                : {}),
+              ...(args.total_amount || args.total
+                ? { total_amount: String(args.total_amount || args.total) }
+                : {}),
+            }));
           }
         }
       }
@@ -184,6 +213,14 @@ export function Hero() {
     const s = (sec % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
   };
+
+  const filteredMenu = menuSearch.trim()
+    ? menu.filter(
+      (m) =>
+        m.name.toLowerCase().includes(menuSearch.toLowerCase()) ||
+        m.category.toLowerCase().includes(menuSearch.toLowerCase())
+    )
+    : menu;
 
   const handleFormChange = (field: keyof OrderFormState, value: string) => {
     setForm((prev) => {
@@ -221,17 +258,19 @@ export function Hero() {
       setCallStatus('idle');
       setIsSpeaking(false);
       setCallDuration(0);
-      setShowMenu(false);
+      setViewMode('voice');
+      setMenuSearch('');
       return;
     }
 
     try {
       setCallStatus('connecting');
+      setViewMode('voice');
+      setMenuSearch('');
       setOrderConfirmed(null);
       setErrorMsg(null);
       setSubtitle('Connecting call...');
 
-      // Pass saved customer info to Vapi so repeat customers don't have to repeat it
       await vapi.start(assistantId, {
         variableValues: {
           customer_name: form.customer_name || '',
@@ -289,7 +328,6 @@ export function Hero() {
         throw new Error(data?.error || 'Failed to place order');
       }
 
-      // Save customer details for next time
       try {
         localStorage.setItem(
           STORAGE_KEY,
@@ -400,7 +438,7 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Live Calling Screen Overlay with Subtitles, Menu & Auto-Filling Form */}
+      {/* Smart Calling Screen Overlay: voice -> menu -> form */}
       {(callStatus !== 'idle' || orderConfirmed) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm">
           <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/10 bg-neutral-900 text-white shadow-2xl">
@@ -439,16 +477,35 @@ export function Hero() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {!orderConfirmed && (
-                  <button
-                    type="button"
-                    onClick={() => setShowMenu((v) => !v)}
-                    className="flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-xs font-semibold hover:bg-white/10"
-                  >
-                    <UtensilsCrossed className="h-3.5 w-3.5" />
-                    {showMenu ? 'Hide Menu' : 'Menu'}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setViewMode(viewMode === 'menu' ? 'voice' : 'menu');
+                        setMenuSearch('');
+                      }}
+                      className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${viewMode === 'menu'
+                          ? 'border-accent bg-accent text-ink'
+                          : 'border-white/15 hover:bg-white/10'
+                        }`}
+                    >
+                      <UtensilsCrossed className="h-3.5 w-3.5" />
+                      Menu
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode(viewMode === 'form' ? 'voice' : 'form')}
+                      className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${viewMode === 'form'
+                          ? 'border-accent bg-accent text-ink'
+                          : 'border-white/15 hover:bg-white/10'
+                        }`}
+                    >
+                      <ClipboardList className="h-3.5 w-3.5" />
+                      Form
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -474,29 +531,8 @@ export function Hero() {
               </div>
             )}
 
-            {/* Scrollable Content */}
-            <div className="flex-1 space-y-4 overflow-y-auto p-5">
-              {/* Quick Menu Drawer */}
-              {showMenu && !orderConfirmed && (
-                <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-accent">
-                    AZFC Menu
-                  </p>
-                  <div className="grid max-h-40 gap-1.5 overflow-y-auto text-xs">
-                    {menu.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-1.5"
-                      >
-                        <span className="font-medium text-white">{item.name}</span>
-                        <span className="text-neutral-400">{item.category}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Order Confirmed View */}
+            {/* Dynamic Body */}
+            <div className="flex-1 overflow-y-auto p-5">
               {orderConfirmed ? (
                 <div className="flex flex-col items-center gap-3 py-6 text-center">
                   <CheckCircle2 className="h-12 w-12 text-emerald-400" />
@@ -509,11 +545,93 @@ export function Hero() {
                     Done
                   </button>
                 </div>
+              ) : viewMode === 'voice' ? (
+                /* 1. CLEAN VOICE-FIRST SCREEN (Default when call starts) */
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                  <div className="relative mb-5 flex h-24 w-24 items-center justify-center">
+                    <span
+                      className={`absolute inline-flex h-full w-full rounded-full opacity-40 ${callStatus === 'connecting'
+                          ? 'animate-ping bg-yellow-500'
+                          : isSpeaking
+                            ? 'animate-ping bg-red-500'
+                            : 'animate-pulse bg-emerald-500'
+                        }`}
+                    />
+                    <div
+                      className={`relative flex h-20 w-20 items-center justify-center rounded-full shadow-lg ${callStatus === 'connecting'
+                          ? 'bg-yellow-500'
+                          : isSpeaking
+                            ? 'bg-red-600'
+                            : 'bg-emerald-600'
+                        }`}
+                    >
+                      {callStatus === 'connecting' ? (
+                        <PhoneCall className="h-8 w-8 animate-pulse text-white" />
+                      ) : isSpeaking ? (
+                        <Volume2 className="h-8 w-8 text-white" />
+                      ) : (
+                        <Mic className="h-8 w-8 text-white" />
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-sm text-neutral-300">
+                    Ask for <span className="font-semibold text-white">"Zinger"</span>,{' '}
+                    <span className="font-semibold text-white">"Pizza"</span>, or{' '}
+                    <span className="font-semibold text-white">"Show me the menu"</span>
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    The menu and order form will appear automatically as you talk.
+                  </p>
+                </div>
+              ) : viewMode === 'menu' ? (
+                /* 2. SMART MENU VIEW (Filtered by what the customer asks for) */
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase tracking-wide text-accent">
+                      {menuSearch ? `Showing: "${menuSearch}"` : 'AZFC Full Menu'}
+                    </p>
+                    {menuSearch && (
+                      <button
+                        type="button"
+                        onClick={() => setMenuSearch('')}
+                        className="text-xs text-neutral-400 underline hover:text-white"
+                      >
+                        Show all
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid max-h-64 gap-2 overflow-y-auto">
+                    {filteredMenu.length > 0 ? (
+                      filteredMenu.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 p-2.5"
+                        >
+                          {getImageSrc(item) && (
+                            <FoodImage
+                              item={item}
+                              className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                            />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-white">{item.name}</p>
+                            <p className="text-xs text-neutral-400">{item.category}</p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="py-4 text-center text-xs text-neutral-400">
+                        No items matched "{menuSearch}". Ask the AI for something else!
+                      </p>
+                    )}
+                  </div>
+                </div>
               ) : (
-                /* Auto-Filling Editable Form */
+                /* 3. AUTO-FILLING EDITABLE FORM (Appears when confirming order) */
                 <form onSubmit={handleConfirmOrder} className="space-y-2.5">
                   <p className="text-xs text-neutral-400">
-                    Speak to auto-fill, or tap any box to type/fix directly:
+                    AI auto-fills as you speak. Please check your details below:
                   </p>
 
                   <input
