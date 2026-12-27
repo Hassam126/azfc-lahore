@@ -63,21 +63,22 @@ export function Hero() {
   return (
     <>
       <section className="overflow-hidden bg-brand text-white">
-        <Container className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-12">
+        <Container className="grid items-center gap-6 py-8 sm:gap-10 sm:py-12 lg:grid-cols-2 lg:py-12">
           <div>
             <p className="mb-4 inline-block animate-rise rounded-full bg-accent px-4 py-1 text-sm font-bold text-ink">{settings.tagline}</p>
             <h1 className="animate-rise font-display text-4xl font-black uppercase leading-none sm:text-5xl">
               Pizza, zinger <span className="text-accent">& deals</span> at your door.
             </h1>
-            <p className="mt-5 max-w-md animate-rise [animation-delay:150ms] text-lg text-white/85">
+            <p className="mt-4 max-w-md animate-rise [animation-delay:150ms] text-base text-white/85 sm:mt-5 sm:text-lg">
               Fresh from our Iqbal Town kitchen. Order online and pay cash on delivery, or talk to our 24/7 AI Order Assistant.
             </p>
-            <div className="mt-7 flex animate-rise flex-wrap gap-3 [animation-delay:250ms]">
+            <div className="mt-6 grid animate-rise grid-cols-2 gap-2.5 [animation-delay:250ms] sm:mt-7 sm:flex sm:flex-wrap sm:gap-3">
               <ButtonLink href="/menu" variant="secondary" size="lg">Order now</ButtonLink>
               <ButtonLink href="/deals" variant="flame" size="lg">See deals</ButtonLink>
               <Button
                 variant="secondary"
                 size="lg"
+                className="col-span-2 sm:col-auto"
                 onClick={handleAiCall}
                 disabled={callStatus === 'connecting'}
               >
@@ -95,18 +96,20 @@ export function Hero() {
                   </>
                 )}
               </Button>
-              <a href={telHref(SITE.phone)} className={buttonStyles({ variant: 'ghost', size: 'lg', className: 'text-white hover:bg-white/10 hover:text-white' })}>
-                <Phone className="h-4 w-4" /> Call us
-              </a>
+              <div className="hidden sm:block">
+                <a href={telHref(SITE.phone)} className={buttonStyles({ variant: 'ghost', size: 'lg', className: 'text-white hover:bg-white/10 hover:text-white' })}>
+                  <Phone className="h-4 w-4" /> Call us
+                </a>
+              </div>
             </div>
-            <div className="mt-8 flex flex-wrap gap-6 text-sm font-bold">
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold sm:mt-8 sm:gap-6 sm:text-sm">
               <span className="flex items-center gap-2"><Clock className="h-4 w-4 text-accent" /> {settings.delivery_time}</span>
               <span className="flex items-center gap-2"><Truck className="h-4 w-4 text-accent" /> Free over {formatPrice(settings.min_order)}</span>
             </div>
           </div>
 
           {showcase.length > 0 && (
-            <div className="relative mx-auto flex w-full max-w-lg items-center justify-center">
+            <div className="relative mx-auto hidden w-full max-w-lg items-center justify-center lg:flex">
               {showcase.map((item, i) => (
                 <div
                   key={item.id}
