@@ -55,7 +55,7 @@ export function MenuBrowser() {
         </div>
       </div>
 
-      <div className="no-scrollbar sticky top-[68px] z-30 -mx-4 mb-4 flex gap-2 overflow-x-auto bg-background px-4 py-3" role="tablist" aria-label="Categories">
+      <div className="no-scrollbar sticky top-[68px] z-30 -mx-4 mb-3 flex gap-1.5 overflow-x-auto bg-background px-4 py-2 sm:mb-4 sm:gap-2 sm:py-3" role="tablist" aria-label="Categories">
         {categories.map((cat) => {
           const active = !q && activeCategory === cat.name;
           return (
@@ -65,7 +65,7 @@ export function MenuBrowser() {
               aria-selected={active}
               onClick={() => setParams({ category: cat.name })}
               className={cn(
-                'whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition',
+                'whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:px-4 sm:py-2 sm:text-sm',
                 active
                   ? 'border-brand bg-brand text-white'
                   : 'border-line bg-surface hover:bg-surface-2',
