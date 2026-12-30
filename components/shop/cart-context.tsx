@@ -79,6 +79,7 @@ type CartContextValue = {
   closeCart: () => void;
   addToCart: (item: MenuItem, size: string) => void;
   updateQty: (key: string, delta: number) => void;
+  removeItems: (keys: string[]) => void;
   clearCart: () => void;
 };
 
@@ -104,6 +105,10 @@ function updateQty(key: string, delta: number) {
   }));
 }
 
+function removeItems(keys: string[]) {
+  update((s) => ({ ...s, cart: s.cart.filter((c) => !keys.includes(c.key)) }));
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const { cart, branch } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [isOpen, setIsOpen] = useState(false);
@@ -120,6 +125,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       closeCart: () => setIsOpen(false),
       addToCart,
       updateQty,
+      removeItems,
       clearCart: () => update((s) => ({ ...s, cart: [] })),
     }),
     [cart, branch, isOpen],
